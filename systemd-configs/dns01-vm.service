@@ -1,0 +1,29 @@
+[Unit]
+Description=Alpine KVM Guest dns01 (Walnut-Resolver)
+After=network-online.target systemd-networkd.service systemd-networkd-wait-online.service sys-subsystem-net-devices-tap0.device
+Wants=network-online.target systemd-networkd-wait-online.service
+Requires=sys-subsystem-net-devices-tap0.device
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/judas/VMs/dns-lab
+ExecStart=/usr/bin/qemu-system-x86_64 \
+  -enable-kvm \
+  -machine q35 \
+  -cpu host \
+  -smp 1 \
+  -m 512M \
+  -drive file=/home/judas/VMs/dns-lab/disk/alpine-dns.qcow2,format=qcow2,if=virtio \
+  -boot order=c \
+  -netdev user,id=net0,hostfwd=tcp::2223-:22 \
+  -device virtio-net-pci,netdev=net0 \
+  -netdev tap,id=net1,ifname=tap0,script=no,downscript=no \
+  -device virtio-net-pci,netdev=net1 \
+  -display none \
+  -serial null
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

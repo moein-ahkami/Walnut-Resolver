@@ -1,0 +1,9 @@
+# Virtual machine disks
+disk/
+
+# Installation images
+iso/
+
+# Temporary files
+*.log
+*.pid
